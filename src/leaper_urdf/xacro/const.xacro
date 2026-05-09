@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+	<!-- collision 碰撞模型 -->
+	<xacro:property name="PI" value="3.1415926535897931"/>
+	<xacro:property name="base_length" value="0.483"/>	
+	<xacro:property name="base_width" value="0.11"/>  
+	<xacro:property name="base_height" value="0.12"/>	
+	<xacro:property name="hip_radius" value="0.0448"/>	
+	<xacro:property name="hip_length" value="0.04"/>	
+	<xacro:property name="thigh_length" value="0.234"/>
+	<xacro:property name="thigh_width" value="0.025"/>	
+	<xacro:property name="thigh_height" value="0.035"/>
+	<xacro:property name="leg_radius" value="0.0001"/>	
+	<xacro:property name="leg_length" value="0.0001"/>	
+	<xacro:property name="calf_length" value="0.2216"/>	
+	<xacro:property name="calf_width" value="0.02"/>	
+	<xacro:property name="calf_height" value="0.02"/>	
+	<xacro:property name="foot_radius" value="0.022"/>	
+	<xacro:property name="damping" value="0.0"/>	<!-- 适当增加阻尼 -->
+	<xacro:property name="friction" value="0.0"/>	<!-- 适当增加摩檫力 -->
+	
+	<!-- inertial - Base -->
+	<xacro:property name="base_mass" value="8.419"/> 
+    <xacro:property name="base_com_x" value="0.0"/>
+    <xacro:property name="base_com_y" value="0.0"/>
+    <xacro:property name="base_com_z" value="0.0"/>
+    <xacro:property name="base_ixx" value="0.04761708"/>
+    <xacro:property name="base_ixy" value="0.00020428"/>
+    <xacro:property name="base_ixz" value="-0.01112571"/>
+    <xacro:property name="base_iyy" value="0.1760462"/>
+    <xacro:property name="base_iyz" value="0.00058377"/>
+    <xacro:property name="base_izz" value="0.19568406"/>
+	<xacro:property name="hip_mass" value="1.0"/> 
+    <xacro:property name="hip_com_x" value="0.0"/>
+    <xacro:property name="hip_com_y" value="0.0"/>
+    <xacro:property name="hip_com_z" value="0.0"/>
+    <xacro:property name="hip_ixx" value="0.00022107"/>
+    <xacro:property name="hip_ixy" value="-1.663E-05"/>
+    <xacro:property name="hip_ixz" value="-3E-08"/>
+    <xacro:property name="hip_iyy" value="0.00045092"/>
+    <xacro:property name="hip_iyz" value="7.5E-07"/>
+    <xacro:property name="hip_izz" value="0.00037801"/>
+	<xacro:property name="thigh_mass" value="1.452"/> 
+    <xacro:property name="thigh_com_x" value="0.0"/>
+    <xacro:property name="thigh_com_y" value="0.0"/>
+    <xacro:property name="thigh_com_z" value="0.0"/>
+    <xacro:property name="thigh_ixx" value="0.005418"/>
+    <xacro:property name="thigh_ixy" value="7.217E-05"/>
+    <xacro:property name="thigh_ixz" value="-0.00029365"/>
+    <xacro:property name="thigh_iyy" value="0.0051382"/>
+    <xacro:property name="thigh_iyz" value="0.00079318"/>
+    <xacro:property name="thigh_izz" value="0.0012677"/>
+	<xacro:property name="calf_mass" value="0.36"/> 
+	<xacro:property name="calf_com_x" value="0.0"/>
+	<xacro:property name="calf_com_y" value="0.0"/>
+	<xacro:property name="calf_com_z" value="-0.10525"/>
+	<xacro:property name="calf_ixx" value="0.00108"/>
+	<xacro:property name="calf_ixy" value="3.4E-07"/>
+	<xacro:property name="calf_ixz" value="1.72E-05"/>
+	<xacro:property name="calf_iyy" value="0.0011"/>
+	<xacro:property name="calf_iyz" value="8.28E-06"/>
+	<xacro:property name="calf_izz" value="3.29E-05"/>
+	<xacro:property name="foot_mass" value="0.052882"/>
+
+</robot>

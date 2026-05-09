@@ -1,0 +1,1 @@
+gnome-terminal -- bash -c "source ~/.bashrc && source /root/workspace/leaper_ros_kits/install/setup.bash; ros2 run leaper_control boot; exec bash"

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <link name="laser_link">
+    <inertial>
+      <mass value="0.0001"/>
+      <origin rpy="0 0 0" xyz="0 0 1.57079633"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 1.57079633" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_Laser.STL" />
+      </geometry>
+      <material
+        name="">
+        <color rgba="0.30392 0.30392 0.30392 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 1.57079633" />
+      <geometry>
+        <box size="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_laser"
+    type="fixed">
+    <origin
+      xyz="0.26473 0 0.1303"
+      rpy="0 0 -1.57079633" />
+    <parent
+      link="base_link" />
+    <child
+      link="laser_link" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  
+  <!-- Gazebo 插件配置 -->
+  <gazebo reference="laser_link">
+    <sensor type="ray" name="stl27l_lidar">
+      <pose>0 0 0 0 0 0</pose>
+      <update_rate>10</update_rate>  <!-- STL27L 扫描频率 (Hz) -->
+      <always_on>true</always_on>     <!-- 永远启用激光雷达 -->
+      <visualize>false</visualize> <!-- Gazebo显示激光图层 -->
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>2160</samples>  <!-- STL27L 激光点数 -->
+            <resolution>1</resolution>
+            <min_angle>-3.1416</min_angle>  <!-- -180° -->
+            <max_angle>3.1416</max_angle>  <!-- +180° -->
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.05</min>  <!-- STL27L 最小测距 -->
+          <max>12.0</max>  <!-- STL27L 最大测距 30m -->
+          <resolution>0.015</resolution>  <!-- 分辨率 -->
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.005</stddev>  <!-- STL27L 误差标准差 -->
+        </noise>
+      </ray>
+      <plugin name="gazebo_ros_laser" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>~/out:=/scan</remapping> <!-- 指定话题名 -->
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>laser_link</frame_name> <!-- 指定参考坐标系 -->
+      </plugin>
+    </sensor>
+  </gazebo>
+  
+</robot>
+

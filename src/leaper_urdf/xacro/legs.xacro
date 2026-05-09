@@ -1,0 +1,751 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  
+  <link name="dummy_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <geometry>
+        <box size="0.001 0.001 0.001"/>
+      </geometry>
+    </visual>
+  </link>
+  <joint name="dummy_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="dummy_link"/>
+    <child link="base_link"/>
+  </joint>
+  
+  <link name="base_link">
+    <inertial>
+			<origin rpy="0 0 0" xyz="${base_com_x} ${base_com_y} ${base_com_z}"/>
+			<mass value="${base_mass}"/>
+			<inertia
+          ixx="${base_ixx}" ixy="${base_ixy}" ixz="${base_ixz}"
+          iyy="${base_iyy}" iyz="${base_iyz}" izz="${base_izz}"/>
+		</inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="file://$(find leaper_urdf)/meshes/base_link.STL" scale="1 1 1"/>
+      </geometry>
+      <material name="">
+        <color rgba="0.20392 0.20392 0.20392 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="${base_length} ${base_width} ${base_height}"/>
+      </geometry>
+    </collision>
+  </link>
+  
+  <link name="Link_FL_Hip">
+    <inertial>
+			<origin rpy="0 0 0" xyz="${hip_com_x} ${hip_com_y} ${hip_com_z}"/>
+			<mass value="${hip_mass}"/>
+			<inertia
+				ixx="${hip_ixx}" ixy="${hip_ixy}" ixz="${hip_ixz}"
+				iyy="${hip_iyy}" iyz="${hip_iyz}"
+				izz="${hip_izz}"/>
+		</inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_FL_Hip.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color rgba="0.20392 0.20392 0.20392 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0.1118 0" rpy="${PI/2.0} 0 0" />
+      <geometry>
+        <cylinder length="${hip_length}" radius="${hip_radius}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Joint_FL_Hip"
+    type="revolute">
+    <origin
+      xyz="0.2415 0.055 0"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Link_FL_Hip" />
+    <axis
+      xyz="1 0 0" />
+    <dynamics damping="${damping}" friction="${friction}"/>
+    <limit effort="55.55" lower="-0.576" upper="0.576" velocity="20.0"/>
+  </joint>
+
+  <link name="Link_FL_Thigh">
+    <inertial>
+			<origin rpy="0 0 0" xyz="${thigh_com_x} ${thigh_com_y} ${thigh_com_z}"/>
+			<mass value="${thigh_mass}"/>
+			<inertia
+				ixx="${thigh_ixx}" ixy="${thigh_ixy}" ixz="${thigh_ixz}"
+				iyy="${thigh_iyy}" iyz="${thigh_iyz}"
+				izz="${thigh_izz}"/>
+		</inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_FL_Thigh.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color rgba="0.20392 0.20392 0.20392 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${-thigh_length/2.0}" rpy="0 ${PI/2.0} 0" />
+      <geometry>
+        <box size="${thigh_length} ${thigh_width} ${thigh_height}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="Joint_FL_Thigh" type="revolute">
+    <origin
+      xyz="0 0.11175 0"
+      rpy="0 0 0" />
+    <parent
+      link="Link_FL_Hip" />
+    <child
+      link="Link_FL_Thigh" />
+    <axis
+      xyz="0 1 0" />
+    <dynamics damping="${damping}" friction="${friction}"/>
+    <limit effort="55.55" lower="-0.785" upper="3.2" velocity="20.0"/>
+  </joint>
+  
+  <link name="Link_FL_Calf">
+    <inertial>
+      <origin rpy="0 0 0" xyz="${calf_com_x} ${calf_com_y} ${calf_com_z}"/>
+      <mass value="${calf_mass}"/>
+      <inertia
+            ixx="${calf_ixx}" ixy="${calf_ixy}" ixz="${calf_ixz}"
+            iyy="${calf_iyy}" iyz="${calf_iyz}" izz="${calf_izz}"/>
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_FL_Calf.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color rgba="0.20392 0.20392 0.20392 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${-calf_length/2.0}" rpy="0 ${PI/2.0} 0" />
+      <geometry>
+        <box size="${calf_length} ${calf_width} ${calf_height}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Joint_FL_Calf"
+    type="revolute">
+    <origin xyz="0 0 -0.234" rpy="-3.1416 -3.1568 3.1416" />
+    <!-- <origin xyz="0 0 -0.234" rpy="-3.1416 -1.3568 3.1416" /> -->
+    <parent
+      link="Link_FL_Thigh" />
+    <child
+      link="Link_FL_Calf" />
+    <axis
+      xyz="0 1 0" />
+    <dynamics damping="${damping}" friction="${friction}"/>
+    <limit effort="55.55" lower="-2.6145" upper="-0.9855" velocity="20.0"/>
+  </joint>
+
+  <link name="Link_FL_Foot">
+    <inertial>
+      <mass value="${foot_mass}"/>
+      <inertia
+        ixx="${(2*foot_mass)/5.0*(foot_radius*foot_radius)}" ixy="0.0" ixz="0.0"
+        iyy="${(2*foot_mass)/5.0*(foot_radius*foot_radius)}" iyz="0.0"
+        izz="${(2*foot_mass)/5.0*(foot_radius*foot_radius)}"/>
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_FL_Foot.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.43922 0.43922 0.43922 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <sphere radius="${foot_radius}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Joint_FL_Foot"
+    type="fixed">
+    <origin
+      xyz="0 0 -0.22161"
+      rpy="0 0 0" />
+    <parent
+      link="Link_FL_Calf" />
+    <child
+      link="Link_FL_Foot" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+
+  <link name="Link_FR_Hip">
+    <inertial>
+			<origin rpy="0 0 0" xyz="${hip_com_x} ${-hip_com_y} ${hip_com_z}"/>
+			<mass value="${hip_mass}"/>
+			<inertia
+				ixx="${hip_ixx}" ixy="${-hip_ixy}" ixz="${hip_ixz}"
+				iyy="${hip_iyy}" iyz="${-hip_iyz}"
+				izz="${hip_izz}"/>
+		</inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_FR_Hip.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color rgba="0.20392 0.20392 0.20392 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.1118 0" rpy="${PI/2.0} 0 0" />
+      <geometry>
+        <cylinder length="${hip_length}" radius="${hip_radius}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Joint_FR_Hip"
+    type="revolute">
+    <origin
+      xyz="0.2415 -0.055 0"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Link_FR_Hip" />
+    <axis
+      xyz="1 0 0" />
+    <dynamics damping="${damping}" friction="${friction}"/>
+    <limit effort="55.55" lower="-0.576" upper="0.576" velocity="20.0"/>
+  </joint>
+
+  <link
+    name="Link_FR_Thigh">
+    <inertial>
+			<origin rpy="0 0 0" xyz="${thigh_com_x} ${-thigh_com_y} ${thigh_com_z}"/>
+			<mass value="${thigh_mass}"/>
+			<inertia
+				ixx="${thigh_ixx}" ixy="${-thigh_ixy}" ixz="${thigh_ixz}"
+				iyy="${thigh_iyy}" iyz="${-thigh_iyz}"
+				izz="${thigh_izz}"/>
+		</inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_FR_Thigh.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color rgba="0.20392 0.20392 0.20392 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${-thigh_length/2.0}" rpy="0 ${PI/2.0} 0" />
+      <geometry>
+        <box size="${thigh_length} ${thigh_width} ${thigh_height}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Joint_FR_Thigh"
+    type="revolute">
+    <origin
+      xyz="0 -0.11175 0"
+      rpy="0 0 0" />
+    <parent
+      link="Link_FR_Hip" />
+    <child
+      link="Link_FR_Thigh" />
+    <axis
+      xyz="0 1 0" />
+    <dynamics damping="${damping}" friction="${friction}"/>
+    <limit effort="55.55" lower="-0.785" upper="3.2" velocity="20.0"/>
+  </joint>
+
+  <link
+    name="Link_FR_Calf">
+    <inertial>
+      <origin rpy="0 0 0" xyz="${calf_com_x} ${calf_com_y} ${calf_com_z}"/>
+      <mass value="${calf_mass}"/>
+      <inertia
+            ixx="${calf_ixx}" ixy="${calf_ixy}" ixz="${calf_ixz}"
+            iyy="${calf_iyy}" iyz="${calf_iyz}" izz="${calf_izz}"/>
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_FR_Calf.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color rgba="0.20392 0.20392 0.20392 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${-calf_length/2.0}" rpy="0 ${PI/2.0} 0" />
+      <geometry>
+        <box size="${calf_length} ${calf_width} ${calf_height}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Joint_FR_Calf"
+    type="revolute">
+    <origin xyz="0 0 -0.234" rpy="-3.1416 -3.1568 3.1416" />
+    <!-- <origin xyz="0 0 -0.234" rpy="-3.1416 -1.3568 3.1416" /> -->
+    <parent
+      link="Link_FR_Thigh" />
+    <child
+      link="Link_FR_Calf" />
+    <axis
+      xyz="0 1 0" />
+    <dynamics damping="${damping}" friction="${friction}"/>
+    <limit effort="55.55" lower="-2.6145" upper="-0.9855" velocity="20.0"/>
+  </joint>
+
+  <link name="Link_FR_Foot">
+    <inertial>
+      <mass value="${foot_mass}"/>
+      <inertia
+        ixx="${(2*foot_mass)/5.0*(foot_radius*foot_radius)}" ixy="0.0" ixz="0.0"
+        iyy="${(2*foot_mass)/5.0*(foot_radius*foot_radius)}" iyz="0.0"
+        izz="${(2*foot_mass)/5.0*(foot_radius*foot_radius)}"/>
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_FR_Foot.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.43922 0.43922 0.43922 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <sphere radius="${foot_radius}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Joint_FR_Foot"
+    type="fixed">
+    <origin
+      xyz="0 0 -0.22161"
+      rpy="0 0 0" />
+    <parent
+      link="Link_FR_Calf" />
+    <child
+      link="Link_FR_Foot" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+
+  <link name="Link_BL_Hip">
+    <inertial>
+			<origin rpy="0 0 0" xyz="${-hip_com_x} ${hip_com_y} ${hip_com_z}"/>
+			<mass value="${hip_mass}"/>
+			<inertia
+				ixx="${hip_ixx}" ixy="${-hip_ixy}" ixz="${-hip_ixz}"
+				iyy="${hip_iyy}" iyz="${hip_iyz}"
+				izz="${hip_izz}"/>
+		</inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_BL_Hip.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color rgba="0.20392 0.20392 0.20392 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0.1118 0" rpy="${PI/2.0} 0 0" />
+      <geometry>
+        <cylinder length="${hip_length}" radius="${hip_radius}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Joint_BL_Hip"
+    type="revolute">
+    <origin
+      xyz="-0.2415 0.055 0"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Link_BL_Hip" />
+    <axis
+      xyz="1 0 0" />
+    <dynamics damping="${damping}" friction="${friction}"/>
+    <limit effort="55.55" lower="-0.576" upper="0.576" velocity="20.0"/>
+  </joint>
+
+  <link name="Link_BL_Thigh">
+    <inertial>
+			<origin rpy="0 0 0" xyz="${thigh_com_x} ${thigh_com_y} ${thigh_com_z}"/>
+			<mass value="${thigh_mass}"/>
+			<inertia
+				ixx="${thigh_ixx}" ixy="${thigh_ixy}" ixz="${thigh_ixz}"
+				iyy="${thigh_iyy}" iyz="${thigh_iyz}"
+				izz="${thigh_izz}"/>
+		</inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_BL_Thigh.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color rgba="0.20392 0.20392 0.20392 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${-thigh_length/2.0}" rpy="0 ${PI/2.0} 0" />
+      <geometry>
+        <box size="${thigh_length} ${thigh_width} ${thigh_height}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Joint_BL_Thigh"
+    type="revolute">
+    <origin
+      xyz="0 0.11175 0"
+      rpy="0 0 0" />
+    <parent
+      link="Link_BL_Hip" />
+    <child
+      link="Link_BL_Thigh" />
+    <axis
+      xyz="0 1 0" />
+    <dynamics damping="${damping}" friction="${friction}"/>
+    <limit effort="55.55" lower="-0.785" upper="3.2" velocity="20.0"/>
+  </joint>
+
+  <link name="Link_BL_Calf">
+    <inertial>
+      <origin rpy="0 0 0" xyz="${calf_com_x} ${calf_com_y} ${calf_com_z}"/>
+      <mass value="${calf_mass}"/>
+      <inertia
+            ixx="${calf_ixx}" ixy="${calf_ixy}" ixz="${calf_ixz}"
+            iyy="${calf_iyy}" iyz="${calf_iyz}" izz="${calf_izz}"/>
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_BL_Calf.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color rgba="0.20392 0.20392 0.20392 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${-calf_length/2.0}" rpy="0 ${PI/2.0} 0" />
+      <geometry>
+        <box size="${calf_length} ${calf_width} ${calf_height}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Joint_BL_Calf"
+    type="revolute">
+    <origin xyz="0 0 -0.234" rpy="-3.1416 -3.1568 3.1416" />
+    <!-- <origin xyz="0 0 -0.234" rpy="-3.1416 -1.3568 3.1416" /> -->
+    <parent
+      link="Link_BL_Thigh" />
+    <child
+      link="Link_BL_Calf" />
+    <axis
+      xyz="0 1 0" />
+    <dynamics damping="${damping}" friction="${friction}"/>
+    <limit effort="55.55" lower="-2.6145" upper="-0.9855" velocity="20.0"/>
+  </joint>
+
+  <link name="Link_BL_Foot">
+    <inertial>
+      <mass value="${foot_mass}"/>
+      <inertia
+        ixx="${(2*foot_mass)/5.0*(foot_radius*foot_radius)}" ixy="0.0" ixz="0.0"
+        iyy="${(2*foot_mass)/5.0*(foot_radius*foot_radius)}" iyz="0.0"
+        izz="${(2*foot_mass)/5.0*(foot_radius*foot_radius)}"/>
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_BL_Foot.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.43922 0.43922 0.43922 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <sphere radius="${foot_radius}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Joint_BL_Foot"
+    type="fixed">
+    <origin
+      xyz="0 0 -0.22161"
+      rpy="0 0 0" />
+    <parent
+      link="Link_BL_Calf" />
+    <child
+      link="Link_BL_Foot" />
+    <axis
+      xyz="0 0 0" />
+  </joint> 
+  
+  <link name="Link_BR_Hip">
+    <inertial>
+			<origin rpy="0 0 0" xyz="${-hip_com_x} ${-hip_com_y} ${hip_com_z}"/>
+			<mass value="${hip_mass}"/>
+			<inertia
+				ixx="${hip_ixx}" ixy="${hip_ixy}" ixz="${-hip_ixz}"
+				iyy="${hip_iyy}" iyz="${-hip_iyz}"
+				izz="${hip_izz}"/>
+		</inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 ${PI} 0" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_FR_Hip.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color rgba="0.20392 0.20392 0.20392 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.1118 0" rpy="${PI/2.0} 0 0" />
+      <geometry>
+        <cylinder length="${hip_length}" radius="${hip_radius}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Joint_BR_Hip"
+    type="revolute">
+    <origin
+      xyz="-0.2415 -0.055 0"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Link_BR_Hip" />
+    <axis
+      xyz="1 0 0" />
+    <dynamics damping="${damping}" friction="${friction}"/>
+    <limit effort="55.55" lower="-0.576" upper="0.576" velocity="20.0"/>
+  </joint>
+
+  <link name="Link_BR_Thigh">
+    <inertial>
+			<origin rpy="0 0 0" xyz="${thigh_com_x} ${-thigh_com_y} ${thigh_com_z}"/>
+			<mass value="${thigh_mass}"/>
+			<inertia
+				ixx="${thigh_ixx}" ixy="${-thigh_ixy}" ixz="${thigh_ixz}"
+				iyy="${thigh_iyy}" iyz="${-thigh_iyz}"
+				izz="${thigh_izz}"/>
+		</inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" /> 
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_FR_Thigh.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color rgba="0.20392 0.20392 0.20392 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${-thigh_length/2.0}" rpy="0 ${PI/2.0} 0" />
+      <geometry>
+        <box size="${thigh_length} ${thigh_width} ${thigh_height}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Joint_BR_Thigh"
+    type="revolute">
+    <origin
+      xyz="0 -0.11175 0"
+      rpy="0 0 0" />
+    <parent
+      link="Link_BR_Hip" />
+    <child
+      link="Link_BR_Thigh" />
+    <axis
+      xyz="0 1 0" />
+    <dynamics damping="${damping}" friction="${friction}"/>
+    <limit effort="55.55" lower="-0.785" upper="3.2" velocity="20.0"/>
+  </joint>
+
+  <link name="Link_BR_Calf">
+    <inertial>
+      <origin rpy="0 0 0" xyz="${calf_com_x} ${calf_com_y} ${calf_com_z}"/>
+      <mass value="${calf_mass}"/>
+      <inertia
+            ixx="${calf_ixx}" ixy="${calf_ixy}" ixz="${calf_ixz}"
+            iyy="${calf_iyy}" iyz="${calf_iyz}" izz="${calf_izz}"/>
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_BR_Calf.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color rgba="0.20392 0.20392 0.20392 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${-calf_length/2.0}" rpy="0 ${PI/2.0} 0" />
+      <geometry>
+        <box size="${calf_length} ${calf_width} ${calf_height}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Joint_BR_Calf"
+    type="revolute">
+    <origin xyz="0 0 -0.234" rpy="-3.1416 -3.1568 3.1416" />
+    <!-- <origin xyz="0 0 -0.234" rpy="-3.1416 -1.3568 3.1416" /> -->
+    <parent
+      link="Link_BR_Thigh" />
+    <child
+      link="Link_BR_Calf" />
+    <axis
+      xyz="0 1 0" />
+    <dynamics damping="${damping}" friction="${friction}"/>
+    <limit effort="55.55" lower="-2.6145" upper="-0.9855" velocity="20.0"/>
+  </joint>
+
+  <link name="Link_BR_Foot">
+    <inertial>
+      <mass value="${foot_mass}"/>
+      <inertia
+        ixx="${(2*foot_mass)/5.0*(foot_radius*foot_radius)}" ixy="0.0" ixz="0.0"
+        iyy="${(2*foot_mass)/5.0*(foot_radius*foot_radius)}" iyz="0.0"
+        izz="${(2*foot_mass)/5.0*(foot_radius*foot_radius)}"/>
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file://$(find leaper_urdf)/meshes/Link_BR_Foot.STL" scale="1 1 1"/>
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.43922 0.43922 0.43922 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <sphere radius="${foot_radius}"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Joint_BR_Foot"
+    type="fixed">
+    <origin
+      xyz="0 0 -0.22161"
+      rpy="0 0 0" />
+    <parent
+      link="Link_BR_Calf" />
+    <child
+      link="Link_BR_Foot" />
+    <axis
+      xyz="0 0 0" />
+  </joint> 
+
+</robot>

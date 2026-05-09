@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+    <!-- ===================== ros2_control ===================== -->
+
+    <ros2_control name="GazeboSystem" type="system">
+        <hardware>
+			<plugin>gazebo_ros2_control/GazeboSystem</plugin>
+		</hardware>
+
+        <xacro:macro name="joint_control" params="joint_name">
+            <joint name="${joint_name}">
+                <command_interface name="position"/>
+                <command_interface name="velocity"/>
+                <command_interface name="effort"/>
+                <command_interface name="kp"/>
+                <command_interface name="kd"/>
+                <state_interface name="position"/>
+                <state_interface name="velocity"/>
+                <state_interface name="effort"/>
+            </joint>
+        </xacro:macro>
+
+        <xacro:joint_control joint_name="Joint_FL_Hip" />
+        <xacro:joint_control joint_name="Joint_FL_Thigh" />
+        <xacro:joint_control joint_name="Joint_FL_Calf" />
+        <xacro:joint_control joint_name="Joint_FR_Hip" />
+        <xacro:joint_control joint_name="Joint_FR_Thigh" />
+        <xacro:joint_control joint_name="Joint_FR_Calf" />
+        <xacro:joint_control joint_name="Joint_BL_Hip" />
+        <xacro:joint_control joint_name="Joint_BL_Thigh" />
+        <xacro:joint_control joint_name="Joint_BL_Calf" />
+        <xacro:joint_control joint_name="Joint_BR_Hip" />
+        <xacro:joint_control joint_name="Joint_BR_Thigh" />
+        <xacro:joint_control joint_name="Joint_BR_Calf" />
+
+        <sensor name="imu_sensor">
+			<state_interface name="orientation.w"/>
+			<state_interface name="orientation.x"/>
+			<state_interface name="orientation.y"/>
+			<state_interface name="orientation.z"/>
+			<state_interface name="angular_velocity.x"/>
+			<state_interface name="angular_velocity.y"/>
+			<state_interface name="angular_velocity.z"/>
+			<state_interface name="linear_acceleration.x"/>
+			<state_interface name="linear_acceleration.y"/>
+			<state_interface name="linear_acceleration.z"/>
+		</sensor>
+
+    </ros2_control>
+
+    <gazebo>
+		<plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+			<parameters>$(find leaper_urdf)/config/gazebo.yaml</parameters>
+		</plugin>
+	</gazebo>
+
+    <gazebo reference="dummy_link">
+        <material>Gazebo/Green</material>
+        <turnGravityOff>false</turnGravityOff>
+    </gazebo>
+
+    <gazebo reference="base_link">
+		<mu1>0.6</mu1>
+        <mu2>0.6</mu2>
+        <kp value="1000000.0"/>
+        <kd value="1.0"/>
+	</gazebo>
+
+    <!-- ===================== transmission ===================== -->
+
+    <!-- 传动实现:用于连接控制器与关节 -->
+    <xacro:macro name="joint_trans" params="joint_name">
+        <!-- Transmission is important to link the joints and the controller -->
+        <transmission name="${joint_name}_Trans">
+            <type>transmission_interface/SimpleTransmission</type>
+            <joint name="${joint_name}">
+                <!-- <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface> -->
+                <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+            </joint>
+            <actuator name="${joint_name}_Motor">
+                <!-- <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface> -->
+                <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+                <mechanicalReduction>1</mechanicalReduction>
+            </actuator>
+        </transmission>
+    </xacro:macro>
+
+    <!-- 每一个活动关节都需要配置传动装置 -->
+    <xacro:joint_trans joint_name="Joint_FL_Hip" />
+    <xacro:joint_trans joint_name="Joint_FL_Thigh" />
+    <xacro:joint_trans joint_name="Joint_FL_Calf" />
+    <xacro:joint_trans joint_name="Joint_FR_Hip" />
+    <xacro:joint_trans joint_name="Joint_FR_Thigh" />
+    <xacro:joint_trans joint_name="Joint_FR_Calf" />
+    <xacro:joint_trans joint_name="Joint_BL_Hip" />
+    <xacro:joint_trans joint_name="Joint_BL_Thigh" />
+    <xacro:joint_trans joint_name="Joint_BL_Calf" />
+    <xacro:joint_trans joint_name="Joint_BR_Hip" />
+    <xacro:joint_trans joint_name="Joint_BR_Thigh" />
+    <xacro:joint_trans joint_name="Joint_BR_Calf" />
+
+
+    <!-- ===================== transmission ===================== -->
+    <xacro:macro name="joint_physics" params="name">
+        <gazebo reference="${name}_Hip">
+			<mu1>0.2</mu1>
+			<mu2>0.2</mu2>
+            <material>Gazebo/DarkGrey</material>
+		</gazebo>
+
+		<gazebo reference="${name}_Thigh">
+			<mu1>0.2</mu1>
+			<mu2>0.2</mu2>
+			<self_collide>0</self_collide>
+			<kp value="1000000.0"/>
+			<kd value="100.0"/>
+		</gazebo>
+
+		<gazebo reference="${name}_Calf">
+			<mu1>0.6</mu1>
+            <mu2>0.6</mu2>
+            <self_collide>1</self_collide>
+		</gazebo>
+
+		<gazebo reference="${name}_Foot">
+			<mu1>5.0</mu1>  <!-- 静摩擦系数 -->
+			<mu2>5.0</mu2>  <!-- 滑动摩擦系数 -->
+			<self_collide>1</self_collide>
+            <material>Gazebo/DarkGrey</material>
+            <kp value="1000000.0"/>
+			<kd value="100.0"/>
+		</gazebo>
+    </xacro:macro>
+
+    <xacro:joint_physics name="Link_FL" />
+    <xacro:joint_physics name="Link_FR" />
+    <xacro:joint_physics name="Link_BL" />
+    <xacro:joint_physics name="Link_BR" />
+
+</robot>

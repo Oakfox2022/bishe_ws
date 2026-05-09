@@ -1,0 +1,9 @@
+<library path="leaper_controller">
+    <class name="leaper_controller/LeaperController"
+           type="leaper_controller::LeaperController"
+           base_class_type="controller_interface::ControllerInterface">
+        <description>
+            leaper_controller.
+        </description>
+    </class>
+</library>
