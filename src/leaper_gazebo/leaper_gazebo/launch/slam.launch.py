@@ -20,25 +20,46 @@ from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.actions import TimerAction, ExecuteProcess
-from launch.substitutions import LaunchConfiguration
-from launch.substitutions import PythonExpression
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch.conditions import IfCondition
 
 def launch_setup(context, *args, **kwargs):
     pkg_gazebo_ros = get_package_share_directory('gazebo_ros')
-    xacro_file = os.path.join(os.path.join(get_package_share_directory("leaper_urdf")), 'xacro', 'robot.xacro')
+    xacro_file = os.path.join(get_package_share_directory("leaper_urdf"), 'xacro', 'robot.xacro')
     robot_description = xacro.process_file(xacro_file).toxml()
 
     # 仿真系统时间
-    use_sim_time = LaunchConfiguration('use_sim_time', default='true')
     declare_use_sim_time = DeclareLaunchArgument(
         'use_sim_time',
         default_value='true',
-        description='Use simulation/Gazebo clock')
+        description='Use simulation/Gazebo clock'
+    )
+
+    # 是否启用 rosbag 录制
+    declare_rosbag_record = DeclareLaunchArgument(
+        'rosbag_record',
+        default_value='true',
+        description='Enable rosbag recording'
+    )
+
+    # slam_toolbox参数文件
+    slam_params = os.path.join(
+        get_package_share_directory('leaper_slam'),'config','toolbox_async.yaml'
+    )
 
     # 是否启动键盘控制节点
     keyBoard = True
     
+    # 条件启动 rosbag 录制
+    rosbag_record = ExecuteProcess(
+        cmd=[
+            'ros2', 'bag', 'record',
+            '/scan', '/tf', '/tf_static'
+        ],
+        output='screen',
+        condition=IfCondition(LaunchConfiguration('rosbag_record'))
+    )
+
     # 延时启动RVIZ
     rviz_node = TimerAction(
         period=5.0,  # 延迟5秒启动
@@ -58,7 +79,8 @@ def launch_setup(context, *args, **kwargs):
         PythonLaunchDescriptionSource(
             [PathJoinSubstitution([FindPackageShare("gazebo_ros"), "launch", "gazebo.launch.py"])]
         ),
-        launch_arguments={'world': os.path.join(get_package_share_directory('leaper_gazebo'), 'world', 'roomMin.world'),"verbose": "false"}.items(),
+        # launch_arguments={'world': os.path.join(get_package_share_directory('leaper_gazebo'), 'world', 'roomMin.world'),"verbose": "false"}.items(),
+        launch_arguments={'world': os.path.join(get_package_share_directory('leaper_gazebo'), 'world', 'willowgarage.world'),"verbose": "false"}.items(),
     )
 
     gazebo_client_node = Node(
@@ -69,7 +91,7 @@ def launch_setup(context, *args, **kwargs):
             '-topic', 'robot_description',
             '-x', '0.0',
             '-y', '0.0',
-            '-z', '0.4',
+            '-z', '0.5',
             '-Y', '0.0'
         ],
         parameters=[{'use_sim_time': True}]
@@ -139,16 +161,25 @@ def launch_setup(context, *args, **kwargs):
                     'slamEnable': True, 
                     'twistEnable': False, 
                     'tfEnable': False,
-                    'keyBoard': keyBoard,}]
-    )
-
-    # 二维激光SLAM
-    slam_toolbox = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(get_package_share_directory('leaper_slam'),
-            'launch', 'toolbox.launch.py')),
+                    'keyBoard': keyBoard,
+                    }]
     )
     
+    # 启动slam_toolbox异步建图
+    slam_toolbox = TimerAction(
+        period=5.0,  # 延迟5秒启动
+        actions=[
+            Node(
+                package='slam_toolbox',
+                executable='async_slam_toolbox_node',
+                name='slam_toolbox',
+                output='screen',
+                parameters=[slam_params,{'use_sim_time': True}] # 仿真系统时间
+            )
+        ]
+    )
+
+    # slam_gmapping
     slam_gmapping = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(get_package_share_directory('slam_gmapping'),
@@ -183,7 +214,7 @@ def launch_setup(context, *args, **kwargs):
         name='ekf_filter_node',
         parameters=[
             os.path.join(get_package_share_directory('leaper_slam'), 'config', 'ekf.yaml'),
-            {'use_sim_time': use_sim_time}
+            {'use_sim_time': True}
         ],
         output='screen'
     )
@@ -209,6 +240,8 @@ def launch_setup(context, *args, **kwargs):
     )
 
     return [
+        declare_rosbag_record,
+        rosbag_record,
         declare_use_sim_time,
         robot_state_publisher,
         gazebo_client_launch,
@@ -226,8 +259,8 @@ def launch_setup(context, *args, **kwargs):
                     rviz_node,
                     rf2o_delayed,
                     ekf_delayed,
-                    # slam_gmapping,
                     slam_toolbox,
+                    # slam_gmapping,
                     keyboardcontrol
                     ], # 按顺序启动
             )

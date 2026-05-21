@@ -9,7 +9,7 @@ endif()
 find_package(ament_cmake REQUIRED)
 
 install(
-		DIRECTORY meshes xacro launch config urdf
+		DIRECTORY meshes xacro config urdf
 		DESTINATION share/${PROJECT_NAME}/
 )
 

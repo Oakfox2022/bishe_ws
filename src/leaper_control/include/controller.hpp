@@ -339,8 +339,8 @@ private:
 
                 if (motions->slamEnable) // 建图模式
                 {
-                    states->joys.lx = uniformization(-cmd.axesLX, 0.0, 0.2);
-                    states->joys.ly = uniformization(cmd.axesLY, 0.0, 0.3);
+                    states->joys.lx = uniformization(-cmd.axesLX, 0.0, 0.4);
+                    states->joys.ly = uniformization(cmd.axesLY, 0.0, 0.6);
                 }
                 else
                 {

@@ -629,7 +629,7 @@
   <!-- Gazebo 插件配置 -->
   <gazebo reference="laser_link">
     <sensor name="stl27l_lidar" type="ray">
-      <update_rate>20000000</update_rate>
+      <update_rate>20</update_rate>
       <!-- STL27L 扫描频率 (Hz) -->
       <plugin filename="libgazebo_ros_ray_sensor.so" name="gazebo_ros_laser">
         <ros>
