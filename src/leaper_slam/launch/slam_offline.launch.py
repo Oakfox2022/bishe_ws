@@ -1,21 +1,29 @@
 import os
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
 from launch.actions import TimerAction, ExecuteProcess
+from launch.substitutions import LaunchConfiguration
 
 def generate_launch_description():
     # rosbag 文件路径
     rosbag_path = os.path.expanduser('~/bishe_USTB_fourlegs/bishe_ws/rosbag2')
+
+    declare_rate = DeclareLaunchArgument(
+        'rate',
+        default_value='1.0',
+        description='rosbag play rate'
+    )
 
     # 启动 rosbag 回放
     rosbag_play = ExecuteProcess(
         cmd=[
             'ros2', 'bag', 'play',
             rosbag_path,
-            '--clock'
+            '--clock',
+            '--rate', LaunchConfiguration('rate')
         ],
         output='screen',
     )
@@ -49,6 +57,7 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        declare_rate,
         rosbag_play,
         slam_toolbox,
         rviz_node
