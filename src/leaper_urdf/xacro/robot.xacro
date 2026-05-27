@@ -23,7 +23,7 @@
     <!-- Include modular xacro files -->
     <xacro:include filename="$(find leaper_urdf)/xacro/const.xacro"/>
     <xacro:include filename="$(find leaper_urdf)/xacro/legs.xacro"/>
-    <xacro:include filename="$(find leaper_urdf)/xacro/camera.xacro"/>
+    <!-- <xacro:include filename="$(find leaper_urdf)/xacro/camera.xacro"/> -->
     <xacro:include filename="$(find leaper_urdf)/xacro/imu.xacro"/>
     <xacro:include filename="$(find leaper_urdf)/xacro/lidar.xacro"/>
     <xacro:include filename="$(find leaper_urdf)/xacro/motion.xacro"/>

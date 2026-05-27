@@ -8,9 +8,21 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(sensor_msgs REQUIRED)
 
+add_executable(scan_fix_node src/scan_fix_node.cpp)
 
-# install(TARGETS mynode DESTINATION lib/${PROJECT_NAME})
+ament_target_dependencies(
+  scan_fix_node
+  rclcpp
+  sensor_msgs
+)
+
+install(TARGETS 
+# mynode
+scan_fix_node
+DESTINATION lib/${PROJECT_NAME})
+
 install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME}/)
 
 if(BUILD_TESTING)

@@ -28,6 +28,12 @@ def launch_setup(context, *args, **kwargs):
     xacro_file = os.path.join(get_package_share_directory("leaper_urdf"), 'xacro', 'robot.xacro')
     robot_description = xacro.process_file(xacro_file).toxml()
 
+    # 是否启动键盘控制节点
+    keyBoard = True
+
+    # 是否使用激光里程计
+    rf2oTF = False
+    
     # 仿真系统时间
     declare_use_sim_time = DeclareLaunchArgument(
         'use_sim_time',
@@ -38,8 +44,15 @@ def launch_setup(context, *args, **kwargs):
     # 是否启用 rosbag 录制
     declare_rosbag_record = DeclareLaunchArgument(
         'rosbag_record',
-        default_value='true',
+        default_value='false',
         description='Enable rosbag recording'
+    )
+
+    # 选择 slam 算法, 默认toolbox
+    declare_slam = DeclareLaunchArgument(
+        'slam',
+        default_value='toolbox',
+        description='slam method: gmapping or toolbox'
     )
 
     # slam_toolbox参数文件
@@ -47,14 +60,12 @@ def launch_setup(context, *args, **kwargs):
         get_package_share_directory('leaper_slam'),'config','toolbox_async.yaml'
     )
 
-    # 是否启动键盘控制节点
-    keyBoard = True
-    
     # 条件启动 rosbag 录制
     rosbag_record = ExecuteProcess(
         cmd=[
             'ros2', 'bag', 'record',
             '/scan', '/tf', '/tf_static'
+            '/imu_sensor_broadcaster/imu',
         ],
         output='screen',
         condition=IfCondition(LaunchConfiguration('rosbag_record'))
@@ -80,7 +91,8 @@ def launch_setup(context, *args, **kwargs):
             [PathJoinSubstitution([FindPackageShare("gazebo_ros"), "launch", "gazebo.launch.py"])]
         ),
         # launch_arguments={'world': os.path.join(get_package_share_directory('leaper_gazebo'), 'world', 'roomMin.world'),"verbose": "false"}.items(),
-        launch_arguments={'world': os.path.join(get_package_share_directory('leaper_gazebo'), 'world', 'willowgarage.world'),"verbose": "false"}.items(),
+        launch_arguments={'world': os.path.join(get_package_share_directory('leaper_gazebo'), 'world', 'roomMid.world'),"verbose": "false"}.items(),
+        # launch_arguments={'world': os.path.join(get_package_share_directory('leaper_gazebo'), 'world', 'willowgarage.world'),"verbose": "false"}.items(),
     )
 
     gazebo_client_node = Node(
@@ -160,7 +172,7 @@ def launch_setup(context, *args, **kwargs):
                     'odomEnable': True,
                     'slamEnable': True, 
                     'twistEnable': False, 
-                    'tfEnable': False,
+                    'tfEnable': not rf2oTF,
                     'keyBoard': keyBoard,
                     }]
     )
@@ -174,7 +186,12 @@ def launch_setup(context, *args, **kwargs):
                 executable='async_slam_toolbox_node',
                 name='slam_toolbox',
                 output='screen',
-                parameters=[slam_params,{'use_sim_time': True}] # 仿真系统时间
+                parameters=[slam_params,{'use_sim_time': True}],
+                condition=IfCondition(
+                    PythonExpression([
+                        "'", LaunchConfiguration('slam'), "' == 'toolbox'"
+                    ])
+                )
             )
         ]
     )
@@ -182,8 +199,16 @@ def launch_setup(context, *args, **kwargs):
     # slam_gmapping
     slam_gmapping = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(get_package_share_directory('slam_gmapping'),
-            'launch', 'slam_gmapping.launch.py')),
+            os.path.join(
+                get_package_share_directory('slam_gmapping'),
+                'launch', 'slam_gmapping.launch.py'
+            )
+        ),
+        condition=IfCondition(
+            PythonExpression([
+                "'", LaunchConfiguration('slam'), "' == 'gmapping'"
+            ])
+        )
     )
     
     # ================= rf2o =================    
@@ -195,7 +220,7 @@ def launch_setup(context, *args, **kwargs):
         parameters=[{
                     'laser_scan_topic' : '/scan',
                     'odom_topic' : '/odom_rf2o',
-                    'publish_tf' : False,
+                    'publish_tf' : rf2oTF,
                     'base_frame_id' : 'base_link',
                     'odom_frame_id' : 'odom',
                     'init_pose_from_topic' : '',
@@ -243,6 +268,7 @@ def launch_setup(context, *args, **kwargs):
         declare_rosbag_record,
         rosbag_record,
         declare_use_sim_time,
+        declare_slam,
         robot_state_publisher,
         gazebo_client_launch,
         TimerAction(period=2.0, actions=[leg_pd_controller]),
@@ -258,9 +284,9 @@ def launch_setup(context, *args, **kwargs):
                     leaper_control_node,
                     rviz_node,
                     rf2o_delayed,
-                    ekf_delayed,
+                    # ekf_delayed,
                     slam_toolbox,
-                    # slam_gmapping,
+                    slam_gmapping,
                     keyboardcontrol
                     ], # 按顺序启动
             )

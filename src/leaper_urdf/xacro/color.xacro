@@ -70,9 +70,9 @@
         <material>Gazebo/DarkGrey </material>
     </gazebo>
 
-    <gazebo reference="camera_link">
+    <!-- <gazebo reference="camera_link">
         <material>Gazebo/DarkGrey </material>
-    </gazebo>
+    </gazebo> -->
 
     <gazebo reference="laser_link">
         <material>Gazebo/Grey </material>

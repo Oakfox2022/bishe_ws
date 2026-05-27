@@ -28,7 +28,7 @@ def generate_launch_description():
     # 是否启用 rosbag 录制
     declare_rosbag_record = DeclareLaunchArgument(
         'rosbag_record',
-        default_value='true',
+        default_value='false',
         description='Enable rosbag recording'
     )
 
@@ -134,13 +134,13 @@ def generate_launch_description():
     # ================= rf2o =================    
     rf2o_node = Node(
         package='rf2o_laser_odometry',
-        executable='rf2o_laser_odometry_node',
+        executable='rf2o_laser_odometry_node2',
         name='rf2o_laser_odometry',
         output='screen',
         parameters=[{
                     'laser_scan_topic' : '/scan',
                     'odom_topic' : '/odom_rf2o',
-                    'publish_tf' : False,
+                    'publish_tf' : True,
                     'base_frame_id' : 'base_link',
                     'odom_frame_id' : 'odom',
                     'init_pose_from_topic' : '',
@@ -193,9 +193,9 @@ def generate_launch_description():
         leaper_control_node,
         ldlidar_launch,
         rviz_node,
-        # rf2o_delayed,
+        rf2o_delayed,
         # ekf_delayed,
-        slam_toolbox,
+        # slam_toolbox,
         # slam_gmapping,
         keyboardcontrol
         ])
