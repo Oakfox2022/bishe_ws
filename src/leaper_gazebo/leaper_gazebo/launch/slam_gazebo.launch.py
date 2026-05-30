@@ -1,14 +1,3 @@
-#!/usr/bin/env python
-# -*- encoding: utf-8 -*-
-'''
-@file          :slam.launch.py
-@Description   :SLAM建图仿真(遥控)
-@Date          :2024/12/12 11:41:40
-@Autor         :Leo
-@Version       :v1.0
-'''
-
-
 import os
 import xacro
 from ament_index_python.packages import get_package_share_directory
@@ -24,7 +13,6 @@ from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch.conditions import IfCondition
 
 def launch_setup(context, *args, **kwargs):
-    pkg_gazebo_ros = get_package_share_directory('gazebo_ros')
     xacro_file = os.path.join(get_package_share_directory("leaper_urdf"), 'xacro', 'robot.xacro')
     robot_description = xacro.process_file(xacro_file).toxml()
 
@@ -34,11 +22,11 @@ def launch_setup(context, *args, **kwargs):
     # 是否使用激光里程计
     rf2oTF = False
     
-    # 仿真系统时间
-    declare_use_sim_time = DeclareLaunchArgument(
-        'use_sim_time',
-        default_value='true',
-        description='Use simulation/Gazebo clock'
+    # 选择 slam 算法, 默认toolbox
+    declare_slam = DeclareLaunchArgument(
+        'slam',
+        default_value='toolbox',
+        description='slam method: gmapping or toolbox'
     )
 
     # 是否启用 rosbag 录制
@@ -48,23 +36,11 @@ def launch_setup(context, *args, **kwargs):
         description='Enable rosbag recording'
     )
 
-    # 选择 slam 算法, 默认toolbox
-    declare_slam = DeclareLaunchArgument(
-        'slam',
-        default_value='toolbox',
-        description='slam method: gmapping or toolbox'
-    )
-
-    # slam_toolbox参数文件
-    slam_params = os.path.join(
-        get_package_share_directory('leaper_slam'),'config','toolbox_async.yaml'
-    )
-
     # 条件启动 rosbag 录制
     rosbag_record = ExecuteProcess(
         cmd=[
             'ros2', 'bag', 'record',
-            '/scan', '/tf', '/tf_static'
+            '/scan', '/tf',
             '/imu_sensor_broadcaster/imu',
         ],
         output='screen',
@@ -186,7 +162,7 @@ def launch_setup(context, *args, **kwargs):
                 executable='async_slam_toolbox_node',
                 name='slam_toolbox',
                 output='screen',
-                parameters=[slam_params,{'use_sim_time': True}],
+                parameters=[os.path.join(get_package_share_directory('leaper_slam'),'config','toolbox_async.yaml'),{'use_sim_time': True}],
                 condition=IfCondition(
                     PythonExpression([
                         "'", LaunchConfiguration('slam'), "' == 'toolbox'"
@@ -195,22 +171,25 @@ def launch_setup(context, *args, **kwargs):
             )
         ]
     )
-
-    # slam_gmapping
-    slam_gmapping = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(
-                get_package_share_directory('slam_gmapping'),
-                'launch', 'slam_gmapping.launch.py'
-            )
-        ),
-        condition=IfCondition(
-            PythonExpression([
-                "'", LaunchConfiguration('slam'), "' == 'gmapping'"
-            ])
-        )
-    )
     
+    # slam_gmapping
+    slam_gmapping = TimerAction(
+        period=5.0,  # 延迟5秒启动
+        actions=[
+            Node(
+                package='slam_gmapping', 
+                executable='slam_gmapping', 
+                output='screen', 
+                parameters=[os.path.join(get_package_share_directory("leaper_slam"), "config", "slam_gmapping.yaml"),{'use_sim_time': True}],
+                condition=IfCondition(
+                    PythonExpression([
+                        "'", LaunchConfiguration('slam'), "' == 'gmapping'"
+                    ])
+                )
+            )
+        ]
+    )
+
     # ================= rf2o =================    
     rf2o_node = Node(
         package='rf2o_laser_odometry',
@@ -267,7 +246,6 @@ def launch_setup(context, *args, **kwargs):
     return [
         declare_rosbag_record,
         rosbag_record,
-        declare_use_sim_time,
         declare_slam,
         robot_state_publisher,
         gazebo_client_launch,

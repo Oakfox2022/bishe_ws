@@ -18,7 +18,7 @@
     lstep: 0.05
     map_update_interval: 5.0
     maxRange: 8.0
-    maxUrange: 8.0
+    maxUrange: 4.0
     minimum_score: 0.0
     occ_thresh: 0.25
     ogain: 3.0

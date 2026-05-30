@@ -22,7 +22,7 @@ slam_toolbox:
     map_update_interval: 1.0 #occupancy grid 更新周期
     resolution: 0.05  #地图分辨率
     min_laser_range: 0.1 #for rastering images  #激光最小有效距离
-    max_laser_range: 8.0 #for rastering images #激光最大有效距离
+    max_laser_range: 4.0 #for rastering images #激光最大有效距离
     minimum_time_interval: 0.0 #scan最小处理时间间隔
     transform_timeout: 0.2  #等待TF最长时间
     tf_buffer_duration: 3600.  #TF缓存时长 一个小时
@@ -32,8 +32,8 @@ slam_toolbox:
     # General Parameters
     use_scan_matching: true #是否启用激光匹配修正位姿
     use_scan_barycenter: true #使用scan重心估计初始位姿
-    minimum_travel_distance: 0.1  #最少移动距离触发更新
-    minimum_travel_heading: 0.01 #最少转动角度出发更新
+    minimum_travel_distance: 0.02  #最少移动距离触发更新
+    minimum_travel_heading: 0.01 #最少转动角度触发更新
     scan_buffer_size: 20  #scan历史缓存数量
     scan_buffer_maximum_scan_distance: 3.0  #scan缓存最大空间跨度
     link_match_minimum_response_fine: 0.1  #激光匹配最低接受分数

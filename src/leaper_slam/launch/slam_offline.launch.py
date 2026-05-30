@@ -19,7 +19,7 @@ def generate_launch_description():
     # 仿真系统时间
     declare_use_sim_time = DeclareLaunchArgument(
         'use_sim_time',
-        default_value='true',
+        default_value='false',
         description='Use simulation/Gazebo clock'
     )
 
@@ -94,17 +94,17 @@ def generate_launch_description():
                 'ignore_timestamp': True,
                 'robot_description': robot_description,
             }],
-        # condition=IfCondition(
-        #     PythonExpression([
-        #         "'", LaunchConfiguration('odom'), "' == 'rf2o'"
-        #     ])
-        # )
+        condition=IfCondition(
+            PythonExpression([
+                "'", LaunchConfiguration('odom'), "' == 'rf2o'"
+            ])
+        )
     )
 
     # ================= rf2o =================    
     rf2o_node = Node(
         package='rf2o_laser_odometry',
-        executable='rf2o_laser_odometry_node',
+        executable='rf2o_laser_odometry_node2',
         name='rf2o_laser_odometry',
         output='screen',
         parameters=[{
@@ -129,7 +129,7 @@ def generate_launch_description():
         name='slam_toolbox',
         output='screen',
         parameters=[
-            os.path.join(get_package_share_directory("leaper_slam"), "config", "slam_toolbox_offline.yaml"),
+            os.path.join(get_package_share_directory("leaper_slam"), "config", "toolbox_async.yaml"),
             {'use_sim_time': LaunchConfiguration('use_sim_time')}
         ],
         condition=IfCondition(

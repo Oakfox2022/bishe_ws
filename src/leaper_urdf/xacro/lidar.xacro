@@ -51,7 +51,7 @@
       <ray>
         <scan>
           <horizontal>
-            <samples>2047</samples>  <!-- STL27L 激光点数 -->
+            <samples>2047</samples>  <!-- STL27L 激光点数 2160-->
             <resolution>1</resolution>
             <min_angle>-3.1416</min_angle>  <!-- -180° -->
             <max_angle>3.1416</max_angle>  <!-- +180° -->
