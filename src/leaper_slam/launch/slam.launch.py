@@ -41,8 +41,9 @@ def generate_launch_description():
     rosbag_record = ExecuteProcess(
         cmd=[
             'ros2', 'bag', 'record',
-            '/scan', '/tf', '/tf_static'
+            '/scan', '/tf', '/tf_static',
             '/imu_sensor_broadcaster/imu',
+            '/odom',
         ],
         output='screen',
         condition=IfCondition(LaunchConfiguration('rosbag_record'))

@@ -19,7 +19,7 @@ def generate_launch_description():
     # 仿真系统时间
     declare_use_sim_time = DeclareLaunchArgument(
         'use_sim_time',
-        default_value='false',
+        default_value='true',
         description='Use simulation/Gazebo clock'
     )
 
@@ -48,10 +48,12 @@ def generate_launch_description():
         cmd=[
             'ros2', 'bag', 'play',
             rosbag_path,
-            '--topics',
-            '/scan',
-            '/tf',
-            '/tf_static',
+            # '--topics',
+            # '/scan',
+            # '/tf',
+            # '/tf_static',
+            # '/imu_sensor_broadcaster/imu',
+            # '/odom',
             '--clock',
             '--rate', LaunchConfiguration('rate')
         ],
@@ -69,7 +71,9 @@ def generate_launch_description():
             rosbag_path,
             '--topics',
             '/scan',
-            '/tf_static',
+            # '/tf_static',
+            '/imu_sensor_broadcaster/imu',
+            '/odom',
             '--clock',
             '--rate', LaunchConfiguration('rate')
         ],
@@ -122,6 +126,23 @@ def generate_launch_description():
         )
     )
 
+    # ================= EKF =================
+    ekf = Node(
+        package='robot_localization',
+        executable='ekf_node',
+        name='ekf_filter_node',
+        parameters=[
+            os.path.join(get_package_share_directory('leaper_slam'), 'config', 'ekf.yaml'),
+            {'use_sim_time': True}
+        ],
+        output='screen',
+        condition=IfCondition(
+            PythonExpression([
+                "'", LaunchConfiguration('odom'), "' == 'rf2o'"
+            ])
+        )
+    )
+
     # 启动 slam_toolbox 离线建图
     slam_toolbox = Node(
         package='slam_toolbox',
@@ -129,7 +150,7 @@ def generate_launch_description():
         name='slam_toolbox',
         output='screen',
         parameters=[
-            os.path.join(get_package_share_directory("leaper_slam"), "config", "toolbox_async.yaml"),
+            os.path.join(get_package_share_directory("leaper_slam"), "config", "slam_toolbox_offline.yaml"),
             {'use_sim_time': LaunchConfiguration('use_sim_time')}
         ],
         condition=IfCondition(
@@ -178,6 +199,7 @@ def generate_launch_description():
         rosbag_play_imu,
         rosbag_play_rf2o,
         rf2o_node,
+        # ekf,
         slam_toolbox,
         slam_gmapping,
         rviz_node

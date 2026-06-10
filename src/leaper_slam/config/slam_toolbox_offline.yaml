@@ -21,8 +21,8 @@ slam_toolbox:
     transform_publish_period: 0.1 #odometry map → odom TF 发布周期
     map_update_interval: 1.0 #occupancy grid 更新周期
     resolution: 0.05  #地图分辨率
-    min_laser_range: 0.1 #for rastering images  #激光最小有效距离
-    max_laser_range: 4.0 #for rastering images #激光最大有效距离
+    min_laser_range: 0.01 #for rastering images  #激光最小有效距离
+    max_laser_range: 8.0 #for rastering images #激光最大有效距离
     minimum_time_interval: 0.0 #scan最小处理时间间隔
     transform_timeout: 0.2  #等待TF最长时间
     tf_buffer_duration: 3600.  #TF缓存时长 一个小时
@@ -34,7 +34,7 @@ slam_toolbox:
     use_scan_barycenter: true #使用scan重心估计初始位姿
     minimum_travel_distance: 0.02  #最少移动距离触发更新
     minimum_travel_heading: 0.01 #最少转动角度触发更新
-    scan_buffer_size: 20  #scan历史缓存数量
+    scan_buffer_size: 10  #scan历史缓存数量
     scan_buffer_maximum_scan_distance: 3.0  #scan缓存最大空间跨度
     link_match_minimum_response_fine: 0.1  #激光匹配最低接受分数
     link_scan_maximum_distance: 1.5 #建立scan约束时的最大距离
@@ -46,7 +46,7 @@ slam_toolbox:
     loop_match_minimum_response_fine: 0.45  #精匹配最低分数
 
     # Correlation Parameters - Correlation Parameters
-    correlation_search_space_dimension: 0.5 
+    correlation_search_space_dimension: 1.0 
     correlation_search_space_resolution: 0.01 
     correlation_search_space_smear_deviation: 0.1  
 
@@ -56,14 +56,14 @@ slam_toolbox:
     loop_search_space_smear_deviation: 0.03
 
     # Scan Matcher Parameters
-    distance_variance_penalty: 0.5      
-    angle_variance_penalty: 1.0    
+    distance_variance_penalty: 0.5  #对扫描匹配平移距离偏离里程计预测值的惩罚
+    angle_variance_penalty: 0.2    #对扫描匹配角度偏离 odom 的惩罚
 
-    fine_search_angle_offset: 0.00349     
-    coarse_search_angle_offset: 0.349   
-    coarse_angle_resolution: 0.0349        
-    minimum_angle_penalty: 0.9
-    minimum_distance_penalty: 0.5
+    fine_search_angle_offset: 0.00349   #细搜索角度范围
+    coarse_search_angle_offset: 0.349   #粗搜索角度范围
+    coarse_angle_resolution: 0.0349     #粗搜索步长   
+    minimum_angle_penalty: 0.5    #角度惩罚下限
+    minimum_distance_penalty: 0.5 #平移惩罚的下限
     use_response_expansion: true
     min_pass_through: 2
-    occupancy_threshold: 0.1
+    occupancy_threshold: 0.2  #占据概率阈值(大于阈值才认为是障碍物)

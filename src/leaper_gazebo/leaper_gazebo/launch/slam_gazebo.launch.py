@@ -40,7 +40,7 @@ def launch_setup(context, *args, **kwargs):
     rosbag_record = ExecuteProcess(
         cmd=[
             'ros2', 'bag', 'record',
-            '/scan', '/tf',
+            '/scan', '/tf', '/tf_static',
             '/imu_sensor_broadcaster/imu',
         ],
         output='screen',
@@ -159,10 +159,10 @@ def launch_setup(context, *args, **kwargs):
         actions=[
             Node(
                 package='slam_toolbox',
-                executable='async_slam_toolbox_node',
+                executable='sync_slam_toolbox_node',
                 name='slam_toolbox',
                 output='screen',
-                parameters=[os.path.join(get_package_share_directory('leaper_slam'),'config','toolbox_async.yaml'),{'use_sim_time': True}],
+                parameters=[os.path.join(get_package_share_directory('leaper_slam'),'config','toolbox_sync.yaml'),{'use_sim_time': True}],
                 condition=IfCondition(
                     PythonExpression([
                         "'", LaunchConfiguration('slam'), "' == 'toolbox'"
